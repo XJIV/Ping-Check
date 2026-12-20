@@ -9,7 +9,7 @@ It pings, once a second:
 1. **Your own router.**
 2. **Two big public servers** (Cloudflare 1.1.1.1 and Google 8.8.8.8).
 
-If both are bad, the problem is inside your home, usually the Wi-Fi. If the router is fine but the public servers are bad, the problem is your internet line or provider.
+If your router AND the public servers are bad, the problem is inside your home, usually the Wi-Fi. If the router is fine but the public servers are bad, the problem is your internet line or provider.
 
 You can also add **a game server** by typing its address. If everything else is fine but that's bad, the problem is the server, or it's far away.
 
@@ -20,7 +20,7 @@ You see the ping, lowest, highest, **jitter** (how much the ping jumps around) a
 1. **[Download PingCheck.exe](https://github.com/XJIV/Ping-Check/releases/latest/download/PingCheck.exe)** (always the latest version).
 2. Double-click it.
    - If Windows shows **"Windows protected your PC"**, click **More info**, then **Run anyway**. This appears for any new program that isn't from a big company and isn't code-signed.
-3. Optional: type a game server's IP or address (`1.2.3.4`, `1.2.3.4:27015` or `eu.example.com`).
+3. Optional: type a game server's IP or address (`1.2.3.4`, `1.2.3.4:27015` or `eu.example.com`). A port after `:` is ignored, because ping doesn't use ports. IPv4 only.
 4. Click **Start**. For the best answer, run it **while the lag happens**, for example with the game open.
 
 **Have Python?** You can run the code directly instead: download the repo and double-click `PingCheck.pyw` (Python 3.10 or newer, standard library only).
