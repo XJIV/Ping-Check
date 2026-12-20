@@ -1,0 +1,49 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m unittest discover -s tests -v
+
+  release:
+    # A tag like v1.0.0 builds PingCheck.exe here on GitHub, from the code in this repo,
+    # and attaches it to a new release. Nobody uploads the .exe by hand.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install pyinstaller==6.22.3
+      - run: python -m PyInstaller --onefile --windowed --name PingCheck pingcheck.py
+      - name: Checksum
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash dist/PingCheck.exe -Algorithm SHA256).Hash
+          "$h  PingCheck.exe" | Set-Content dist/SHA256.txt -Encoding ascii
+          "SHA256=$h" >> $env:GITHUB_ENV
+      - name: Create release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = "Built by GitHub Actions from this tag's code (see the build log).`n`nSHA256 of PingCheck.exe: $env:SHA256"
+          gh release create $env:GITHUB_REF_NAME dist/PingCheck.exe dist/SHA256.txt --title "PingCheck $env:GITHUB_REF_NAME" --notes $notes --verify-tag
