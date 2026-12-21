@@ -18,6 +18,10 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m unittest discover -s tests -v
+      - run: python -m pip install -r med/requirements-med.txt
+      - run: python -m unittest discover -s med/tests -v
+        env:
+          QT_QPA_PLATFORM: offscreen
 
   release:
     # A tag like v1.0.0 builds PingCheck.exe here on GitHub, from the code in this repo,
@@ -34,16 +38,20 @@ jobs:
           python-version: "3.13"
       - run: python -m pip install pyinstaller==6.22.3
       - run: python -m PyInstaller --onefile --windowed --name PingCheck pingcheck.py
+      - run: python -m pip install -r med/requirements-med.txt
+      - run: python -m PyInstaller --onefile --windowed --name PingCheck-MED --paths . --paths med --add-data "med/xvkit/fonts;xvkit/fonts" med/pingcheck_med.py
       - name: Checksum
         shell: pwsh
         run: |
           $h = (Get-FileHash dist/PingCheck.exe -Algorithm SHA256).Hash
-          "$h  PingCheck.exe" | Set-Content dist/SHA256.txt -Encoding ascii
+          $m = (Get-FileHash dist/PingCheck-MED.exe -Algorithm SHA256).Hash
+          @("$h  PingCheck.exe", "$m  PingCheck-MED.exe") | Set-Content dist/SHA256.txt -Encoding ascii
           "SHA256=$h" >> $env:GITHUB_ENV
+          "SHA256_MED=$m" >> $env:GITHUB_ENV
       - name: Create release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $notes = "Built by GitHub Actions from this tag's code (see the build log).`n`nSHA256 of PingCheck.exe: $env:SHA256"
-          gh release create $env:GITHUB_REF_NAME dist/PingCheck.exe dist/SHA256.txt --title "PingCheck $env:GITHUB_REF_NAME" --notes $notes --verify-tag
+          $notes = "Built by GitHub Actions from this tag's code (see the build log).`n`nSHA256 of PingCheck.exe: $env:SHA256`nSHA256 of PingCheck-MED.exe: $env:SHA256_MED"
+          gh release create $env:GITHUB_REF_NAME dist/PingCheck.exe dist/PingCheck-MED.exe dist/SHA256.txt --title "PingCheck $env:GITHUB_REF_NAME" --notes $notes --verify-tag
